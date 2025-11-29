@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multimedia Learning in the Wild</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Quicksand:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+
+    <script src="script.js"></script>
+</head>
+<body class="font-sans min-h-screen flex flex-col overflow-x-hidden">
+
+    <nav class="fixed top-4 left-4 right-4 z-40">
+        <div class="max-w-[1400px] mx-auto bg-fun-white border-4 border-fun-black shadow-hard rounded-2xl h-20 flex items-center justify-between px-6">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-fun-yellow border-4 border-fun-black rounded-full flex items-center justify-center text-2xl animate-[spin_10s_linear_infinite]">
+                    👀
+                </div>
+                <div class="flex flex-col leading-none">
+                    <h1 class="font-display font-bold text-xl md:text-2xl text-fun-black tracking-wide">Multimedia Learning<br><span class="text-fun-pink">in the Wild</span></h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <button id="refreshBtn" class="bg-fun-blue border-4 border-fun-black w-10 h-10 rounded-full flex items-center justify-center shadow-hard-sm click-effect hover:-translate-y-1 hover:shadow-hard transition-all" title="Refresh">
+                    🔄
+                </button>
+                <button onclick="openUpload()" class="hidden md:flex bg-fun-pink text-fun-black font-display font-bold text-lg px-6 py-2 rounded-xl border-4 border-fun-black shadow-hard click-effect hover:-translate-y-1 hover:shadow-hard-lg transition-all items-center gap-2">
+                    <span>✨</span> Submit Artifact
+                </button>
+                <button onclick="openUpload()" class="md:hidden bg-fun-pink text-fun-black w-12 h-12 rounded-xl border-4 border-fun-black shadow-hard click-effect flex items-center justify-center text-2xl">
+                    📸
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow pt-32 px-4 pb-20">
+        <div class="max-w-[1400px] mx-auto">
+            <div id="feed" class="masonry-grid">
+                <div class="col-span-full py-40 flex flex-col items-center justify-center">
+                    <div class="text-6xl mb-4 animate-bounce">👾</div>
+                    <span class="font-display text-2xl bg-fun-white px-4 py-2 border-4 border-fun-black shadow-hard transform -rotate-2">Loading...</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="uploadModal" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-fun-black/80 backdrop-blur-sm">
+        <div class="modal-content w-full max-w-2xl bg-fun-white border-4 border-fun-black shadow-hard-lg rounded-3xl overflow-hidden flex flex-col md:flex-row h-auto md:h-[500px] relative">
+
+            <button onclick="closeUpload()" class="absolute top-3 right-3 z-20 bg-red-400 w-8 h-8 rounded-full border-4 border-fun-black flex items-center justify-center text-white font-bold hover:scale-110 transition shadow-hard-sm">✕</button>
+
+            <div class="w-full md:w-5/12 bg-fun-blue/20 border-r-4 border-fun-black relative group cursor-pointer flex flex-col items-center justify-center p-6" onclick="document.getElementById('fileInput').click()">
+                <input type="file" id="fileInput" accept="image/*" class="hidden">
+
+                <div id="preview-placeholder" class="text-center transform transition group-hover:scale-110 group-hover:rotate-3">
+                    <div class="w-16 h-16 bg-fun-white border-4 border-fun-black border-dashed rounded-full flex items-center justify-center mx-auto mb-3 text-2xl shadow-hard-sm">
+                        📸
+                    </div>
+                    <h3 class="font-display text-xl font-bold text-fun-black mb-1">Upload</h3>
+                    <p class="text-sm text-fun-black/70 font-sans font-bold">Click to browse</p>
+                </div>
+                <img id="preview-img" class="absolute inset-0 w-full h-full object-cover hidden border-8 border-fun-white m-4 shadow-hard transform rotate-1">
+            </div>
+
+            <div class="w-full md:w-7/12 p-6 flex flex-col bg-fun-white overflow-y-auto">
+                <div class="mb-4">
+                    <h2 class="font-display text-2xl font-bold text-fun-black transform -rotate-1 inline-block bg-fun-yellow px-3 border-4 border-fun-black shadow-hard-sm">New Entry</h2>
+                </div>
+
+                <form id="scoutForm" class="space-y-3 flex-grow font-display">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1 col-span-2 md:col-span-1">
+                            <label class="text-[10px] font-bold uppercase tracking-widest text-fun-black/60 ml-1">Context</label>
+                            <select id="locationSelect" name="location" class="w-full bg-fun-bg border-4 border-fun-black rounded-lg px-2 py-2 text-sm font-bold font-sans focus:outline-none focus:shadow-hard focus:-translate-y-0.5 transition appearance-none cursor-pointer">
+                                <option>e-Learning</option>
+                                <option>Job Aid</option>
+                                <option>Video</option>
+                                <option>App UI</option>
+                                <option>Slides</option>
+                                <option>Signage</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div class="space-y-1 col-span-2 md:col-span-1">
+                            <label class="text-[10px] font-bold uppercase tracking-widest text-fun-black/60 ml-1">Name</label>
+                            <input type="text" name="name" placeholder="Name" required
+                                class="w-full bg-fun-bg border-4 border-fun-black rounded-lg px-2 py-2 text-sm font-sans font-bold placeholder-fun-black/30 focus:outline-none focus:shadow-hard focus:-translate-y-0.5 transition">
+                        </div>
+                    </div>
+
+                    <div id="otherInputContainer" class="hidden space-y-1">
+                        <label class="text-[10px] font-bold uppercase tracking-widest text-fun-black/60 ml-1">Specify Context</label>
+                        <input type="text" id="otherLocationInput" placeholder="What is it?"
+                            class="w-full bg-white border-4 border-fun-black rounded-lg px-2 py-2 text-sm font-sans font-bold placeholder-fun-black/30 focus:outline-none focus:shadow-hard focus:-translate-y-0.5 transition border-dashed">
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-bold uppercase tracking-widest text-fun-black/60 ml-1">Cognitive Principle</label>
+                        <input type="text" name="concept" placeholder="e.g. Cognitive Load Theory" required
+                            class="w-full bg-fun-bg border-4 border-fun-black rounded-lg px-2 py-2 text-sm font-sans font-bold placeholder-fun-black/30 focus:outline-none focus:shadow-hard focus:-translate-y-0.5 transition">
+                    </div>
+
+                    <div class="space-y-1 flex-grow flex flex-col">
+                        <label class="text-[10px] font-bold uppercase tracking-widest text-fun-black/60 ml-1">Analysis</label>
+                        <textarea name="critique" placeholder="Evaluate effectiveness..." required
+                            class="w-full flex-grow bg-fun-bg border-4 border-fun-black rounded-lg px-2 py-2 text-sm font-sans font-bold placeholder-fun-black/30 focus:outline-none focus:shadow-hard focus:-translate-y-0.5 transition resize-none min-h-[80px]"></textarea>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="w-full bg-fun-mint text-fun-black font-bold text-lg py-3 rounded-lg border-4 border-fun-black shadow-hard click-effect flex justify-center hover:-translate-y-0.5 hover:shadow-hard-lg transition-all mt-2">
+                        Submit
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="detailModal" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-fun-black/90 backdrop-blur-md">
+        <div class="modal-content w-full max-w-4xl bg-fun-bg rounded-[40px] shadow-hard-lg border-4 border-fun-black overflow-hidden flex flex-col md:flex-row h-[80vh]">
+
+            <div class="w-full md:w-1/2 bg-[url('https://www.transparenttextures.com/patterns/graphy.png')] bg-fun-blue border-r-4 border-fun-black flex items-center justify-center p-8 relative">
+                <button onclick="document.getElementById('detailModal').classList.remove('active')" class="absolute top-6 left-6 z-10 w-12 h-12 bg-fun-white border-4 border-fun-black rounded-full shadow-hard-sm flex items-center justify-center text-fun-black font-bold text-xl hover:scale-110 md:hidden">✕</button>
+
+                <div class="bg-white p-4 pb-16 border-4 border-fun-black shadow-hard transform -rotate-2 relative max-w-full max-h-full flex flex-col">
+                    <img id="detail-img" src="" class="w-full h-auto object-contain border-2 border-gray-200">
+                    <div class="absolute bottom-4 left-0 w-full text-center font-sans text-2xl text-gray-500 font-bold rotate-1" id="detail-polaroid-caption">
+                        #DesignFinds
+                    </div>
+                    <div class="absolute -top-6 left-1/2 transform -translate-x-1/2 w-32 h-8 bg-fun-yellow/80 rotate-2 border-l-2 border-r-2 border-transparent"></div>
+                </div>
+            </div>
+
+            <div class="w-full md:w-1/2 p-8 md:p-12 flex flex-col relative bg-fun-white overflow-y-auto">
+                <button onclick="document.getElementById('detailModal').classList.remove('active')" class="absolute top-6 right-6 hidden md:flex w-12 h-12 bg-red-400 border-4 border-fun-black rounded-full items-center justify-center text-white font-bold text-2xl shadow-hard-sm hover:scale-110 transition">✕</button>
+
+                <div class="flex-grow">
+                    <div class="flex flex-wrap items-center gap-3 mb-6">
+                        <span id="detail-type" class="px-4 py-1 rounded-full bg-fun-mint border-4 border-fun-black text-fun-black text-sm font-bold uppercase tracking-wide shadow-hard-sm font-display">Context</span>
+                        <span id="detail-date" class="font-mono text-sm text-fun-black/50 font-bold">Latest Find</span>
+                    </div>
+
+                    <h2 id="detail-concept" class="font-display text-4xl font-bold text-fun-black leading-tight mb-8 decoration-fun-yellow decoration-8 underline underline-offset-4"></h2>
+
+                    <div class="bg-fun-bg border-4 border-fun-black p-6 rounded-2xl shadow-hard-sm transform rotate-1">
+                        <h4 class="font-display text-xl font-bold text-fun-black uppercase tracking-wide mb-2 flex items-center gap-2">
+                            <span>🧐</span> Analysis
+                        </h4>
+                        <p id="detail-critique" class="font-sans text-xl text-fun-black leading-relaxed font-bold"></p>
+                    </div>
+                </div>
+
+                <div class="pt-8 mt-8 border-t-4 border-dashed border-fun-black/20 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-fun-black/40 uppercase tracking-widest mb-1">Spotted By</p>
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-fun-yellow border-4 border-fun-black flex items-center justify-center text-lg">😎</div>
+                            <span id="detail-name" class="font-display text-lg font-bold text-fun-black">User Name</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
